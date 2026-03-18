@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Clock body - circle -->
+  <circle cx="52" cy="68" r="44" fill="#2563EB"/>
+  <!-- Clock face - inner circle -->
+  <circle cx="52" cy="68" r="36" fill="#FFFFFF"/>
+  <!-- Clock hand - minute (pointing up-right, ~10 o'clock position) -->
+  <line x1="52" y1="68" x2="52" y2="40" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+  <!-- Clock hand - hour (pointing right) -->
+  <line x1="52" y1="68" x2="68" y2="56" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+  <!-- Clock center dot -->
+  <circle cx="52" cy="68" r="4" fill="#334155"/>
+  <!-- Agenda bars - three horizontal lines on right side -->
+  <rect x="88" y="42" width="28" height="6" rx="3" fill="#2563EB"/>
+  <rect x="88" y="58" width="28" height="6" rx="3" fill="#2563EB"/>
+  <rect x="88" y="74" width="28" height="6" rx="3" fill="#334155"/>
+  <!-- Checkmarks next to completed agenda items -->
+  <polyline points="82,45 85,48 90,41" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="82,61 85,64 90,57" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bullet for upcoming item -->
+  <circle cx="86" cy="77" r="3" fill="#334155"/>
+</svg>

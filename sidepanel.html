@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting Timer</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <!-- Header -->
+  <header id="header">
+    <div class="header-left">
+      <svg class="header-icon" width="16" height="16" viewBox="0 0 128 128" fill="none">
+        <circle cx="64" cy="64" r="44" fill="#2563EB"/>
+        <circle cx="64" cy="64" r="36" fill="#FFFFFF"/>
+        <line x1="64" y1="64" x2="64" y2="36" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+        <line x1="64" y1="64" x2="80" y2="52" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="64" cy="64" r="4" fill="#334155"/>
+      </svg>
+      <span class="header-title">Meeting Timer</span>
+    </div>
+    <button id="endBtn" class="end-btn hidden">End</button>
+  </header>
+
+  <!-- Notification banner (hidden — chrome.notifications used via manifest permission) -->
+  <div id="notifBanner" class="notif-banner hidden" style="display:none">
+    <span id="notifText"></span>
+    <button id="notifAction" class="notif-action-btn" style="display:none">Enable</button>
+  </div>
+
+  <!-- SETUP STATE -->
+  <div id="setupState">
+    <div class="template-bar">
+      <div class="template-bar-left">
+        <select id="templateSelect" class="template-select">
+          <option value="">-- No template --</option>
+        </select>
+        <button id="deleteTemplateBtn" class="delete-template-btn hidden" title="Delete template">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <button id="saveTemplateBtn" class="save-template-btn">Save as Template</button>
+    </div>
+
+    <div class="agenda-title-section">
+      <input type="text" id="meetingTitle" class="meeting-title-input" placeholder="Meeting name (optional)">
+    </div>
+
+    <div id="agendaItems" class="agenda-items">
+      <!-- Empty state placeholder -->
+      <div id="emptyState" class="empty-state">
+        <svg class="empty-icon" width="48" height="48" viewBox="0 0 128 128" fill="none">
+          <circle cx="64" cy="64" r="44" fill="#D1D5DB"/>
+          <circle cx="64" cy="64" r="36" fill="#FFFFFF"/>
+          <line x1="64" y1="64" x2="64" y2="36" stroke="#D1D5DB" stroke-width="6" stroke-linecap="round"/>
+          <line x1="64" y1="64" x2="80" y2="52" stroke="#D1D5DB" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="64" cy="64" r="4" fill="#D1D5DB"/>
+        </svg>
+        <p class="empty-text">Add agenda items to get started</p>
+        <p class="empty-subtext">Or load a template above</p>
+      </div>
+    </div>
+
+    <button id="addItemBtn" class="add-item-btn">+ Add Item</button>
+
+    <div id="summaryBar" class="summary-bar hidden">
+      <span id="summaryText"></span>
+    </div>
+
+    <p id="startHelper" class="start-helper hidden"></p>
+    <div class="start-section">
+      <button id="startBtn" class="start-btn" disabled>Start Meeting</button>
+    </div>
+
+    <!-- Save template inline -->
+    <div id="saveTemplateForm" class="save-template-form hidden">
+      <input type="text" id="templateNameInput" class="template-name-input" placeholder="Template name">
+      <button id="confirmSaveTemplate" class="confirm-save-btn">Save</button>
+      <button id="cancelSaveTemplate" class="cancel-save-btn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ACTIVE STATE -->
+  <div id="activeState" class="hidden">
+    <div class="current-item-section">
+      <p id="itemPosition" class="item-position"></p>
+      <p id="currentItemName" class="current-item-name"></p>
+      <div class="countdown-row">
+        <p id="countdown" class="countdown"></p>
+        <span id="pausedBadge" class="paused-badge hidden">PAUSED</span>
+      </div>
+      <div class="progress-bar-track">
+        <div id="progressBar" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="pauseBtn" class="control-btn control-secondary">Pause</button>
+      <button id="extendBtn" class="control-btn control-secondary">+1 Min</button>
+      <button id="nextBtn" class="control-btn control-primary">Next &gt;&gt;</button>
+    </div>
+
+    <div id="totalElapsed" class="total-elapsed"></div>
+
+    <div id="activeAgendaList" class="active-agenda-list"></div>
+  </div>
+
+  <!-- COMPLETED STATE -->
+  <div id="completedState" class="hidden">
+    <div class="completed-header">
+      <svg class="completed-icon" width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+        <polyline points="15,24 21,30 33,18" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="completed-title">Meeting Complete</p>
+      <p id="completedTotalTime" class="completed-total"></p>
+    </div>
+
+    <div id="completedItems" class="completed-items"></div>
+
+    <!-- Rate prompt -->
+    <div id="ratePrompt" class="rate-prompt hidden">
+      <span class="rate-text">Enjoying Meeting Timer? <a id="rateLink" class="rate-link" target="_blank">Rate it on the Chrome Web Store</a></span>
+      <button id="dismissRate" class="dismiss-rate" title="Dismiss">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="completed-actions">
+      <button id="newMeetingBtn" class="action-btn action-ghost">New Meeting</button>
+      <button id="reuseBtn" class="action-btn action-primary">Reuse This Agenda</button>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
